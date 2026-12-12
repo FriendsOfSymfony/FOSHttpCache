@@ -40,10 +40,10 @@ jobs:
           coverage: none
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cache module compilation
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/varnish-modules-${{ matrix.varnish-modules-version }}
           key: varnish-modules-${{ matrix.varnish-modules-version }}
@@ -55,7 +55,7 @@ jobs:
 
       - name: Cache Vendor
         id: cache-vendor
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ runner.os }}-vendor-php-${{ matrix.php }}
@@ -96,10 +96,10 @@ jobs:
           coverage: none
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cache module compilation
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/varnish-modules-${{ matrix.varnish-modules-version }}
           key: varnish-modules-${{ matrix.varnish-modules-version }}
@@ -111,7 +111,7 @@ jobs:
 
       - name: Cache Vendor
         id: cache-vendor
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ runner.os }}-vendor-legacy
@@ -147,7 +147,7 @@ jobs:
           coverage: none
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Varnish and Nginx
         run: |
@@ -156,7 +156,7 @@ jobs:
 
       - name: Cache Vendor
         id: cache-vendor
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ runner.os }}-vendor-legacy
@@ -191,7 +191,7 @@ jobs:
           coverage: none
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Varnish and Nginx
         run: |
@@ -200,7 +200,7 @@ jobs:
 
       - name: Cache Vendor
         id: cache-vendor
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ runner.os }}-vendor-lowest
@@ -229,10 +229,10 @@ jobs:
           coverage: xdebug
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cache module compilation
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/varnish-modules-${{ matrix.varnish-modules-version }}
           key: varnish-modules-${{ matrix.varnish-modules-version }}
@@ -244,7 +244,7 @@ jobs:
 
       - name: Cache Vendor
         id: cache-vendor
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ runner.os }}-vendor-php-8.2
