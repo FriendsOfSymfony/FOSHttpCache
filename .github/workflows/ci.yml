@@ -16,7 +16,8 @@ jobs:
       VARNISH_VERSION: ${{ matrix.varnish-version }}
       VARNISH_MODULES_VERSION: ${{ matrix.varnish-modules-version }}
     name: PHP ${{ matrix.php }} Varnish ${{ matrix.varnish-version }} SF ${{ matrix.symfony-version }}
-    runs-on: ubuntu-latest
+    # ubuntu-26.04 has no libpcre3 anymore. tests/install-nginx.sh expects them, to build nginx 1.21
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
