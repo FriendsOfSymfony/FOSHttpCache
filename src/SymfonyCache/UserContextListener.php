@@ -125,10 +125,12 @@ class UserContextListener implements EventSubscriberInterface
      */
     protected function cleanupHashLookupRequest(Request $hashLookupRequest, Request $originalRequest): void
     {
+        // the hash lookup request was built from the original server variables and still carries
+        // all the original cookies: only the session cookies set below may stay
+        $hashLookupRequest->headers->remove('Cookie');
+
         $sessionIds = [];
         if (!$this->options['session_name_prefix']) {
-            $hashLookupRequest->headers->remove('Cookie');
-
             return;
         }
 

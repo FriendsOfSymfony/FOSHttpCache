@@ -6,6 +6,13 @@ See also the [GitHub releases page](https://github.com/FriendsOfSymfony/FOSHttpC
 3.x
 ===
 
+3.2.1
+-----
+
+### Symfony HttpCache
+
+* Fixed `UserContextListener` forwarding the cookies of the original request to the user hash lookup request when the original request has no session cookie. Only session cookies are kept, as documented.
+
 3.2.0
 -----
 
