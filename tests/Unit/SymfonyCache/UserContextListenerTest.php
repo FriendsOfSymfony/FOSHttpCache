@@ -21,6 +21,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 class UserContextListenerTest extends TestCase
 {
@@ -88,6 +89,53 @@ class UserContextListenerTest extends TestCase
         $this->assertInstanceOf(Response::class, $response);
         $this->assertSame(400, $response->getStatusCode());
         $this->assertSame('Bad Request', $response->getContent());
+    }
+
+    public function testSubRequestMayCarryTheUserHashOfTheMainRequest(): void
+    {
+        $userContextListener = new UserContextListener(['anonymous_hash' => 'anonymous-hash']);
+
+        $request = new Request();
+        $userContextListener->preHandle(new CacheEvent($this->kernel, $request));
+
+        $this->assertSame('anonymous-hash', $request->headers->get('X-User-Context-Hash'));
+
+        // Symfony HttpCache forwards the headers of the main request to the ESI sub requests
+        $subRequest = Request::create('/fragment');
+        $subRequest->headers->set('X-User-Context-Hash', 'anonymous-hash');
+        $event = new CacheEvent($this->kernel, $subRequest, null, HttpKernelInterface::SUB_REQUEST);
+
+        $userContextListener->preHandle($event);
+
+        $this->assertNull($event->getResponse());
+        $this->assertSame('anonymous-hash', $subRequest->headers->get('X-User-Context-Hash'));
+    }
+
+    public function testSubRequestCannotChangeTheUserHash(): void
+    {
+        $userContextListener = new UserContextListener(['anonymous_hash' => 'anonymous-hash']);
+
+        $subRequest = Request::create('/fragment');
+        $subRequest->headers->set('X-User-Context-Hash', 'forged');
+        $event = new CacheEvent($this->kernel, $subRequest, null, HttpKernelInterface::SUB_REQUEST);
+
+        $userContextListener->preHandle($event);
+
+        $this->assertNull($event->getResponse());
+        $this->assertSame('anonymous-hash', $subRequest->headers->get('X-User-Context-Hash'));
+    }
+
+    public function testSubRequestMustNotAskForTheUserHash(): void
+    {
+        $userContextListener = new UserContextListener();
+
+        $subRequest = Request::create('/fragment');
+        $subRequest->headers->set('accept', 'application/vnd.fos.user-context-hash');
+        $event = new CacheEvent($this->kernel, $subRequest, null, HttpKernelInterface::SUB_REQUEST);
+
+        $userContextListener->preHandle($event);
+
+        $this->assertSame(400, $event->getResponse()?->getStatusCode());
     }
 
     #[PHPUnit\DataProvider('provideConfigOptions')]
