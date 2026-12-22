@@ -13,6 +13,7 @@ namespace FOS\HttpCache\Tests\Functional\Fixtures\Symfony;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\HttpCache\Esi;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 /**
@@ -52,8 +53,36 @@ class AppKernel implements HttpKernelInterface
                 $response->setVary('Accept');
 
                 return $response;
+            case '/_fos_user_context_hash':
+                return new Response('', 200, ['X-User-Context-Hash' => 'hash-'.$this->getUser($request)]);
+            case '/user_context':
+                $esi = new Esi();
+                $response = new Response(sprintf(
+                    'page for %s, %s',
+                    $this->getUser($request),
+                    $esi->renderIncludeTag($request->getBaseUrl().'/user_context_fragment', null, false)
+                ));
+                $response->setCache(['max_age' => 3600, 'public' => true]);
+                $response->setVary('X-User-Context-Hash');
+                $esi->addSurrogateControl($response);
+
+                return $response;
+            case '/user_context_fragment':
+                $response = new Response('fragment for '.$this->getUser($request));
+                $response->setCache(['max_age' => 3600, 'public' => true]);
+                $response->setVary('X-User-Context-Hash');
+
+                return $response;
         }
 
         return new Response('Unknown request '.$request->getPathInfo(), 404);
+    }
+
+    /**
+     * The session id is the name of the user.
+     */
+    private function getUser(Request $request): string
+    {
+        return $request->cookies->get('PHPSESSID', 'anonymous');
     }
 }

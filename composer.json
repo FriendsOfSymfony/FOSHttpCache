@@ -22,8 +22,8 @@
     ],
     "require": {
         "php": "^7.4 || ^8.0",
-        "symfony/event-dispatcher": "^5.0 || ^6.0",
-        "symfony/options-resolver": "^5.0 || ^6.0",
+        "symfony/event-dispatcher": "^5.4 || ^6.0",
+        "symfony/options-resolver": "^5.4 || ^6.0",
         "php-http/client-implementation": "^1.0 || ^2.0",
         "php-http/client-common": "^1.1.0 || ^2.0",
         "php-http/message": "^1.12 || ^2.0",
@@ -36,10 +36,11 @@
         "php-http/guzzle7-adapter": "^1.0",
         "php-http/mock-client": "^1.2",
         "phpunit/phpunit": "^8.5 || ^9.0",
-        "symfony/process": "^5.0 || ^6.0",
-        "symfony/http-kernel": "^5.0 || ^6.0"
+        "symfony/process": "^5.4 || ^6.0",
+        "symfony/http-kernel": "^5.4 || ^6.0"
     },
     "conflict": {
+        "symfony/http-kernel": "<5.4",
         "toflar/psr6-symfony-http-cache-store": "<2.2.1"
     },
     "suggest": {
