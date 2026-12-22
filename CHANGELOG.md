@@ -6,6 +6,13 @@ See also the [GitHub releases page](https://github.com/FriendsOfSymfony/FOSHttpC
 3.x
 ===
 
+3.2.1
+-----
+
+### Symfony HttpCache
+
+* Fixed `UserContextListener` rejecting ESI/SSI sub requests with `400 Bad Request` since symfony/http-kernel 6.4.53, 7.4.26, 8.1.14 and 8.2.1 forward the headers of the main request to them.
+
 3.2.0
 -----
 
@@ -57,6 +64,18 @@ See also the [GitHub releases page](https://github.com/FriendsOfSymfony/FOSHttpC
 
 2.x
 ===
+
+2.17.0
+------
+
+### Symfony HttpCache
+
+* Fixed `UserContextListener` rejecting ESI/SSI sub requests with `400 Bad Request` since symfony/http-kernel 5.4.59, 6.4.53 and 7.4.26 forward the headers of the main request to them.
+
+### Setup
+
+* Dropped support for PHP < 7.4.
+* Dropped support for Symfony 4. Needs Symfony 5 or 6.
 
 2.16.2
 ------
