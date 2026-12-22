@@ -280,6 +280,46 @@ class UserContextListenerTest extends TestCase
         $this->assertSame('38015b703d82206ebc01d17a39c727e5', $request->headers->get('X-User-Context-Hash'));
     }
 
+    /**
+     * A request without any session cookie must not leak its other cookies into the hash lookup request.
+     */
+    #[PHPUnit\DataProvider('provideConfigOptions')]
+    public function testUserHashUserWithoutSessionCookieDropsOtherCookies(array $arg, array $options): void
+    {
+        $userContextListener = new UserContextListener($arg);
+
+        $request = Request::create('/foo', 'GET', [], ['foo' => 'bar'], [], [
+            'HTTP_AUTHORIZATION' => 'foo',
+            'HTTP_COOKIE' => 'foo=bar',
+        ]);
+
+        $hashResponse = new Response();
+        $hashResponse->headers->set($options['user_hash_header'], 'my_generated_hash');
+
+        $kernel = $this->kernel
+            ->shouldReceive('handle')
+            ->once()
+            ->with(
+                \Mockery::on(
+                    function (Request $hashRequest) {
+                        $this->assertFalse($hashRequest->headers->has('Cookie'));
+                        $this->assertCount(0, $hashRequest->cookies->all());
+
+                        return true;
+                    }
+                )
+            )
+            ->andReturn($hashResponse)
+            ->getMock();
+
+        $event = new CacheEvent($kernel, $request);
+
+        $userContextListener->preHandle($event);
+
+        $this->assertNull($event->getResponse());
+        $this->assertSame('my_generated_hash', $request->headers->get($options['user_hash_header']));
+    }
+
     #[PHPUnit\DataProvider('provideConfigOptions')]
     public function testUserHashUserWithAuthorizationHeader(array $arg, array $options): void
     {

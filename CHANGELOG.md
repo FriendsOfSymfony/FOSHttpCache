@@ -11,6 +11,7 @@ See also the [GitHub releases page](https://github.com/FriendsOfSymfony/FOSHttpC
 
 ### Symfony HttpCache
 
+* Fixed `UserContextListener` forwarding the cookies of the original request to the user hash lookup request when the original request has no session cookie. Only session cookies are kept, as documented.
 * Fixed `UserContextListener` rejecting ESI/SSI sub requests with `400 Bad Request` since symfony/http-kernel 6.4.53, 7.4.26, 8.1.14 and 8.2.1 forward the headers of the main request to them.
 
 3.2.0
