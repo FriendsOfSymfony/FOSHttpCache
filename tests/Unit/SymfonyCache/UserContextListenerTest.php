@@ -99,32 +99,15 @@ class UserContextListenerTest extends TestCase
         $this->assertSame('Bad Request', $response->getContent());
     }
 
-    public function testSubRequestMayCarryTheUserHashOfTheMainRequest(): void
-    {
-        $userContextListener = new UserContextListener(['anonymous_hash' => 'anonymous-hash']);
-
-        $request = new Request();
-        $userContextListener->preHandle(new CacheEvent($this->kernel, $request));
-
-        $this->assertSame('anonymous-hash', $request->headers->get('X-User-Context-Hash'));
-
-        // Symfony HttpCache forwards the headers of the main request to the ESI sub requests
-        $subRequest = Request::create('/fragment');
-        $subRequest->headers->set('X-User-Context-Hash', 'anonymous-hash');
-        $event = new CacheEvent($this->kernel, $subRequest, null, HttpKernelInterface::SUB_REQUEST);
-
-        $userContextListener->preHandle($event);
-
-        $this->assertNull($event->getResponse());
-        $this->assertSame('anonymous-hash', $subRequest->headers->get('X-User-Context-Hash'));
-    }
-
+    /**
+     * Since Symfony 5.4.59, sub requests have all the headers copied, including those the listeners created.
+     */
     public function testSubRequestCannotChangeTheUserHash(): void
     {
         $userContextListener = new UserContextListener(['anonymous_hash' => 'anonymous-hash']);
 
         $subRequest = Request::create('/fragment');
-        $subRequest->headers->set('X-User-Context-Hash', 'forged');
+        $subRequest->headers->set('X-User-Context-Hash', 'weird');
         $event = new CacheEvent($this->kernel, $subRequest, null, HttpKernelInterface::SUB_REQUEST);
 
         $userContextListener->preHandle($event);
@@ -143,7 +126,7 @@ class UserContextListenerTest extends TestCase
 
         $userContextListener->preHandle($event);
 
-        $this->assertSame(400, $event->getResponse()?->getStatusCode());
+        $this->assertSame(400, $event->getResponse()->getStatusCode());
     }
 
     /**

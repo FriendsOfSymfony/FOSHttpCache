@@ -20,4 +20,15 @@ EOF
 sudo apt-get update
 
 sudo apt-get install varnish
-if [ "$VARNISH_MODULES_VERSION" != "" ]; then sh "${GITHUB_WORKSPACE}/tests/install-varnish-modules.sh"; fi
+if [ "$VARNISH_MODULES_VERSION" != "" ]; then
+    # varnish-dev depends on the package "python", which no longer exists since ubuntu 22.04. The build works with
+    # python3, so we replace python-is-python3 (which conflicts with "python") by our own package with the same symlink.
+    sudo apt-get remove python-is-python3
+    mkdir -p /tmp/python-dummy/DEBIAN /tmp/python-dummy/usr/bin
+    ln -s python3 /tmp/python-dummy/usr/bin/python
+    printf 'Package: python\nVersion: 2.7.18\nArchitecture: all\nDepends: python3\nMaintainer: FOS\nDescription: Dummy package for varnish-dev\n' > /tmp/python-dummy/DEBIAN/control
+    dpkg-deb --root-owner-group --build /tmp/python-dummy /tmp/python-dummy.deb
+    sudo dpkg -i /tmp/python-dummy.deb
+    # the old modules are built with -Werror, do not fail on warnings that newer compilers introduced
+    CFLAGS="-g -O2 -Wno-error" sh "${GITHUB_WORKSPACE}/tests/install-varnish-modules.sh"
+fi

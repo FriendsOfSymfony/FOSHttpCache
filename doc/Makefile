@@ -155,4 +155,4 @@ doctest:
 
 spelling:
 	$(SPHINXBUILD) -b spelling $(ALLSPHINXOPTS) $(BUILDDIR)/spelling
-	@echo "Spelling report generated in $(BUILDDIR)/spelling/output.txt"
+	@echo "Spelling errors are reported in $(BUILDDIR)/spelling/<page>.spelling"
