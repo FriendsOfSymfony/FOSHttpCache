@@ -13,6 +13,7 @@ use FOS\HttpCache\Test\Proxy\SymfonyProxy;
 use FOS\HttpCache\Tests\Functional\Fixtures\Symfony\AppCache;
 use FOS\HttpCache\Tests\Functional\Fixtures\Symfony\AppKernel;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\HttpCache\Esi;
 use Symfony\Component\HttpKernel\HttpCache\Store;
 use Toflar\Psr6HttpCacheStore\Psr6Store;
 
@@ -27,7 +28,7 @@ if (class_exists(Psr6Store::class)) {
 }
 
 $kernel = new AppKernel();
-$kernel = new AppCache($kernel, $store, null, ['debug' => true]);
+$kernel = new AppCache($kernel, $store, new Esi(), ['debug' => true]);
 $request = Request::createFromGlobals();
 $response = $kernel->handle($request);
 $response->send();

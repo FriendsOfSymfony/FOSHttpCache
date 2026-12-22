@@ -16,16 +16,21 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: 3.7
+          python-version: '3.11'
       - name: Install dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libenchant-2-2 hunspell-en-us
           python -m pip install --upgrade setuptools
           python -m pip install -r doc/requirements.txt
       - name: Run spell check
-        run: |
-          make -C doc/ spelling
-          if [[ -s "doc/_build/spelling/output.txt" ]]; then echo "\nSpelling errors found\n" && cat "doc/_build/spelling/output.txt"; fi
+        run: make -C doc/ spelling
       - name: Spellcheck
         run: |
-          if [[ -s "doc/_build/spelling/output.txt" ]]; then cat "doc/_build/spelling/output.txt"; fi
-          if [[ -s "doc/_build/spelling/output.txt" ]]; then false; fi
+          # sphinxcontrib-spelling writes a <page>.spelling file for each page that has errors
+          errors=$(find doc/_build/spelling -name '*.spelling' -exec cat {} +)
+          if [[ -n "$errors" ]]; then
+            echo "Spelling errors found:"
+            echo "$errors"
+            exit 1
+          fi
