@@ -323,6 +323,24 @@ class HttpDispatcherTest extends TestCase
         );
     }
 
+    public function testDifferentBodiesAreNoDuplicates(): void
+    {
+        $httpDispatcher = new HttpDispatcher(['api.example.com'], '', $this->httpClient);
+
+        foreach (['{"files":["/a"]}', '{"files":["/b"]}', '{"files":["/a"]}'] as $body) {
+            $httpDispatcher->invalidate(
+                $this->requestFactory->createRequest('POST', 'http://api.example.com/purge')
+                    ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream($body))
+            );
+        }
+
+        $this->assertEquals(2, $httpDispatcher->flush());
+        $this->assertSame(
+            ['{"files":["/a"]}', '{"files":["/b"]}'],
+            array_map(static fn (RequestInterface $request) => (string) $request->getBody(), $this->httpClient->getRequests())
+        );
+    }
+
     public function testEliminateDuplicates(): void
     {
         $httpClient = \Mockery::mock(HttpAsyncClient::class)
