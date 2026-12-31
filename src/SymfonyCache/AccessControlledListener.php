@@ -28,6 +28,11 @@ abstract class AccessControlledListener implements EventSubscriberInterface
     private RequestMatcherInterface $clientMatcher;
 
     /**
+     * Whether access is granted by client IP rather than by a custom request matcher.
+     */
+    private bool $matchClientIp = false;
+
+    /**
      * When creating this event listener, you can configure a number of options.
      *
      * - client_matcher: RequestMatcherInterface to identify clients that are allowed to send request.
@@ -51,6 +56,7 @@ abstract class AccessControlledListener implements EventSubscriberInterface
             throw new \InvalidArgumentException('You may not set both a request matcher and an IP.');
         }
         if (!$clientMatcher) {
+            $this->matchClientIp = true;
             $clientMatcher = new IpsRequestMatcher($options['client_ips'] ?: '127.0.0.1');
         }
 
@@ -75,6 +81,15 @@ abstract class AccessControlledListener implements EventSubscriberInterface
 
     protected function isRequestAllowed(Request $request): bool
     {
+        // The cache usually runs before the kernel configures the trusted proxies. Without trusted proxies, the client
+        // IP is the address of the proxy, which must not grant access to the clients that the proxy forwards.
+        if ($this->matchClientIp
+            && !$request->isFromTrustedProxy()
+            && ($request->headers->has('X-Forwarded-For') || $request->headers->has('Forwarded'))
+        ) {
+            return false;
+        }
+
         return $this->clientMatcher->matches($request);
     }
 }

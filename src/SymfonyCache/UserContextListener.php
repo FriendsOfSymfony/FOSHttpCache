@@ -98,6 +98,11 @@ class UserContextListener implements EventSubscriberInterface
     {
         $request = $event->getRequest();
         if (!$this->isInternalRequest($request)) {
+            if (HttpKernelInterface::MAIN_REQUEST === $event->getRequestType()) {
+                // In a long-running process, the previous main request may have been from a different user.
+                $this->userHash = null;
+            }
+
             // Prevent tampering attacks on the hash mechanism
             // A sub request (ESI/SSI) may carry the hash header: Symfony HttpCache forwards the headers of the
             // main request, which already passed this check. The hash is determined again below in any case.
