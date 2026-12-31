@@ -145,6 +145,28 @@ one of ``client_ips`` or ``client_matcher``*.
 
   **default**: ``PURGE``
 
+.. warning::
+
+    If there is another proxy in front of the Symfony ``HttpCache``, for example
+    nginx, you need to configure the trusted proxies in your front controller,
+    before the cache handles the request (when running full stack Symfony,
+    ``framework.trusted_proxies`` is too late)::
+
+        // public/index.php
+
+        use Symfony\Component\HttpFoundation\Request;
+
+        Request::setTrustedProxies(['127.0.0.1'], Request::HEADER_X_FORWARDED_FOR);
+
+    When using ``client_ips``, requests with a ``X-Forwarded-For`` or
+    ``Forwarded`` header that do not come from a trusted proxy are never allowed
+    (because Symfony would check the client IP against the proxy IP if the proxy
+    is not trusted). If your proxy sends neither of those headers, or if you
+    check the IP in your own ``client_matcher``, you need to block invalidation
+    requests from outside in your proxy.
+
+    This also applies to refreshing and to purging tags.
+
 Refresh
 ~~~~~~~
 

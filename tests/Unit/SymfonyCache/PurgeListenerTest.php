@@ -16,6 +16,7 @@ use FOS\HttpCache\SymfonyCache\CacheInvalidation;
 use FOS\HttpCache\SymfonyCache\PurgeListener;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
@@ -155,6 +156,26 @@ class PurgeListenerTest extends TestCase
 
         $this->assertInstanceOf(Response::class, $response);
         $this->assertSame(400, $response->getStatusCode());
+    }
+
+    /**
+     * A proxy on 127.0.0.1 forwards the request of 1.2.3.4, but no trusted
+     * proxies are configured (yet).
+     *
+     * Symfony ignores the forwarded header and reports the IP of the proxy as
+     * client IP.
+     */
+    #[PHPUnit\TestWith(['X-Forwarded-For', '1.2.3.4'])]
+    #[PHPUnit\TestWith(['Forwarded', 'for=1.2.3.4'])]
+    public function testPurgeForbiddenTrustedProxiesNotConfigured(string $header, string $value): void
+    {
+        $request = Request::create('http://example.com/foo', 'PURGE');
+        $request->headers->set($header, $value);
+        $event = new CacheEvent($this->getUnusedKernelMock(), $request);
+
+        (new PurgeListener())->handlePurge($event);
+
+        $this->assertSame(400, $event->getResponse()->getStatusCode());
     }
 
     /**
