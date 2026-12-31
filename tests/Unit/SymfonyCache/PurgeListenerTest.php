@@ -159,6 +159,27 @@ class PurgeListenerTest extends TestCase
     }
 
     /**
+     * A proxy on 127.0.0.1 forwards the request of 1.2.3.4, but no trusted
+     * proxies are configured (yet).
+     *
+     * Symfony ignores the forwarded header and reports the IP of the proxy as
+     * client IP.
+     *
+     * @testWith ["X-Forwarded-For", "1.2.3.4"]
+     *           ["Forwarded", "for=1.2.3.4"]
+     */
+    public function testPurgeForbiddenTrustedProxiesNotConfigured(string $header, string $value)
+    {
+        $request = Request::create('http://example.com/foo', 'PURGE');
+        $request->headers->set($header, $value);
+        $event = new CacheEvent($this->getUnusedKernelMock(), $request);
+
+        (new PurgeListener())->handlePurge($event);
+
+        $this->assertSame(400, $event->getResponse()->getStatusCode());
+    }
+
+    /**
      * Configuring the method to something else should make this listener skip the request.
      */
     public function testOtherMethod()

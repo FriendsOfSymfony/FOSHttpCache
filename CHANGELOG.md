@@ -9,17 +9,31 @@ See also the [GitHub releases page](https://github.com/FriendsOfSymfony/FOSHttpC
 2.17.1
 ------
 
+### Symfony HttpCache
+
+* Fixed `PurgeListener`, `PurgeTagsListener` and `RefreshListener` allowing
+  requests from any client when a proxy on an allowed IP, by default
+  `127.0.0.1`, forwards them. When access is checked by IP, requests with an
+  `X-Forwarded-For` or `Forwarded` header are now only allowed if they come via
+  a trusted proxy (meaning our access check will look at the forwarded IP
+  instead of the proxy IP). If you send invalidation requests through a proxy,
+  call `Request::setTrustedProxies` in your front controller before the cache
+  handles the request, and make sure the forwarded IP is allowed in `client_ips`.
+
 ### Response Tagging
 
-* Fixed `ResponseTagger` in worker mode (FrankenPHP) to clear between requests. Before, if tags were added but the
-  response did not ask for tags, the tags have been applied to the next response that asked for tags.
+* Fixed `ResponseTagger` in worker mode (FrankenPHP) to clear between requests.
+  Before, if tags were added but the response did not ask for tags, the tags
+  have been applied to the next response that asked for tags.
 
 2.17.0
 ------
 
 ### Symfony HttpCache
 
-* Fixed `UserContextListener` rejecting ESI/SSI sub requests with `400 Bad Request` since symfony/http-kernel 5.4.59, 6.4.53 and 7.4.26 forward the headers of the main request to them.
+* Fixed `UserContextListener` rejecting ESI/SSI sub requests with
+  `400 Bad Request` since symfony/http-kernel 5.4.59, 6.4.53 and 7.4.26 forward
+  the headers of the main request to them.
 
 ### Setup
 
