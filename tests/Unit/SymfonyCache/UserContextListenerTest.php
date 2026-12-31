@@ -342,6 +342,25 @@ class UserContextListenerTest extends TestCase
         $this->assertSame($expectedContextHash, $request->headers->get($options['user_hash_header']));
     }
 
+    public function testUserHashIsOnlyReusedForSubRequests()
+    {
+        $userContextListener = new UserContextListener();
+        $this->kernel->shouldReceive('handle')->twice()->andReturn(
+            new Response('', 200, ['X-User-Context-Hash' => 'first']),
+            new Response('', 200, ['X-User-Context-Hash' => 'second'])
+        );
+
+        foreach ([
+            [HttpKernelInterface::MAIN_REQUEST, 'first'],
+            [HttpKernelInterface::SUB_REQUEST, 'first'],
+            [HttpKernelInterface::MAIN_REQUEST, 'second'],
+        ] as [$type, $expectedHash]) {
+            $request = Request::create('/foo');
+            $userContextListener->preHandle(new CacheEvent($this->kernel, $request, null, $type));
+            $this->assertSame($expectedHash, $request->headers->get('X-User-Context-Hash'));
+        }
+    }
+
     public function testInvalidConfiguration()
     {
         $this->expectException(\InvalidArgumentException::class);
