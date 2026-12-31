@@ -11,6 +11,9 @@ See also the [GitHub releases page](https://github.com/FriendsOfSymfony/FOSHttpC
 
 ### Symfony HttpCache
 
+* Fixed [GHSA-wgcm-9hf2-993w](https://github.com/FriendsOfSymfony/FOSHttpCache/security/advisories/GHSA-wgcm-9hf2-993w):
+  In long-running processes (e.g. FrankenPHP worker mode), `UserContextListener`
+  reused the user context hash of the first request for all following requests.
 * Fixed `PurgeListener`, `PurgeTagsListener` and `RefreshListener` allowing
   requests from any client when a proxy on an allowed IP, by default
   `127.0.0.1`, forwards them. When access is checked by IP, requests with an
