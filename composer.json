@@ -24,6 +24,7 @@
         "php": "^7.4 || ^8.0",
         "symfony/event-dispatcher": "^5.4 || ^6.0",
         "symfony/options-resolver": "^5.4 || ^6.0",
+        "symfony/service-contracts": "^1.1 || ^2.0 || ^3.0",
         "php-http/client-implementation": "^1.0 || ^2.0",
         "php-http/client-common": "^1.1.0 || ^2.0",
         "php-http/message": "^1.12 || ^2.0",

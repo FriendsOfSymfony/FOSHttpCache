@@ -18,6 +18,7 @@ use FOS\HttpCache\TagHeaderFormatter\TagHeaderParser;
 use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Service for Response cache tagging.
@@ -32,7 +33,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * @author Wicliff Wolda <wicliff.wolda@gmail.com>
  * @author Yanick Witschi <yanick.witschi@terminal42.ch>
  */
-class ResponseTagger
+class ResponseTagger implements ResetInterface
 {
     /**
      * @var array
@@ -159,6 +160,15 @@ class ResponseTagger
     public function clear()
     {
         $this->tags = [];
+    }
+
+    /**
+     * Symfony calls this between requests in long-running processes, to not
+     * add the tags of a response that was not tagged to the next response.
+     */
+    public function reset(): void
+    {
+        $this->clear();
     }
 
     /**
