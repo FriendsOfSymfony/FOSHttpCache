@@ -21,7 +21,7 @@ Purge
 ~~~~~
 
 NGINX does not support :term:`purge` functionality out of the box but you can easily add it with
-`ngx_cache_purge <https://github.com/FRiCKLE/ngx_cache_purge>`_ module. You just need to compile
+the `cache purge module <https://github.com/FRiCKLE/ngx_cache_purge>`_. You just need to compile
 NGINX from sources adding ``ngx_cache_purge`` with ``--add-module``.
 
 You can check the script ``tests/install-nginx.sh`` to get an idea
@@ -34,7 +34,7 @@ Then configure NGINX for purge requests:
     :linenos:
     :emphasize-lines: 41, 47-53
 
-Please refer to the `ngx_cache_purge module documentation <https://github.com/FRiCKLE/ngx_cache_purge>`_
+Please refer to the `NGINX module documentation <https://github.com/FRiCKLE/ngx_cache_purge>`_
 for more on configuring NGINX to support purge requests.
 
 Refresh

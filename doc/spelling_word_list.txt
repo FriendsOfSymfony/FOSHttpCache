@@ -34,3 +34,7 @@ Noop
 xkey
 ykey
 Cloudflare
+Karlton
+Monolog
+Packagist
+Toflar
