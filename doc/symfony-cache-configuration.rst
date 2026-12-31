@@ -129,19 +129,19 @@ need to do anything more.
 Purging is only allowed from the same machine by default. To purge data from
 other hosts, provide the IPs of the machines allowed to purge, or provide a
 RequestMatcher that checks for an Authorization header or similar. *Only set
-one of ``client_ips`` or ``client_matcher``*.
+one of* ``client_ips`` *or* ``client_matcher``.
 
-* **client_ips**: String with IP or array of IPs that are allowed to
+* ``client_ips``: String with IP or array of IPs that are allowed to
   purge the cache.
 
   **default**: ``127.0.0.1``
 
-* **client_matcher**: RequestMatcherInterface that only matches requests that are
+* ``client_matcher``: RequestMatcherInterface that only matches requests that are
   allowed to purge.
 
   **default**: ``null``
 
-* **purge_method**: HTTP Method used with purge requests.
+* ``purge_method``: HTTP Method used with purge requests.
 
   **default**: ``PURGE``
 
@@ -182,15 +182,15 @@ to overwrite the method to make it public.
 Refreshing is only allowed from the same machine by default. To refresh from
 other hosts, provide the IPs of the machines allowed to refresh, or provide a
 RequestMatcher that checks for an Authorization header or similar. *Only set
-one of ``client_ips`` or ``client_matcher``*.
+one of* ``client_ips`` *or* ``client_matcher``.
 
 
-* **client_ips**: String with IP or array of IPs that are allowed to
+* ``client_ips``: String with IP or array of IPs that are allowed to
   refresh the cache.
 
   **default**: ``127.0.0.1``
 
-* **client_matcher**: RequestMatcher that only matches requests that are
+* ``client_matcher``: RequestMatcher that only matches requests that are
   allowed to refresh.
 
   **default**: ``null``
@@ -222,31 +222,31 @@ headers anymore.
 
 Purging tags is only allowed from the same machine by default. To change this,
 you have the same configuration options as with the ``PurgeListener``. *Only
-set one of ``client_ips`` or ``client_matcher``*. Additionally, you can
+set one of* ``client_ips`` *or* ``client_matcher``. Additionally, you can
 configure the HTTP method and header used for tag purging:
 
-* **client_ips**: String with IP or array of IPs that are allowed to purge the cache.
+* ``client_ips``: String with IP or array of IPs that are allowed to purge the cache.
 
   **default**: ``127.0.0.1``
 
-* **client_matcher**: RequestMatcherInterface that only matches requests that are
+* ``client_matcher``: RequestMatcherInterface that only matches requests that are
   allowed to purge.
 
   **default**: ``null``
 
-* **tags_method**: HTTP Method used with purge tags requests.
+* ``tags_method``: HTTP Method used with purge tags requests.
 
   **default**: ``PURGETAGS``
 
-* **tags_header**: HTTP Header that contains the comma-separated tags to purge.
+* ``tags_header``: HTTP Header that contains the comma-separated tags to purge.
 
   **default**: ``X-Cache-Tags``
 
-* **tags_invalidate_path**: Path on the caching proxy to which the purge tags request should be sent.
+* ``tags_invalidate_path``: Path on the caching proxy to which the purge tags request should be sent.
 
   **default**: ``/``
 
-* **tags_parser**: Overwrite if you use a non-default glue to combine the tags in the header.
+* ``tags_parser``: Overwrite if you use a non-default glue to combine the tags in the header.
   This option expects a `FOS\HttpCache\TagHeaderFormatter\TagHeaderParser` instance, configured
   with the glue you want to use.
 
@@ -293,39 +293,39 @@ based on session cookies or authorization headers. If the default settings are
 right for you, you don't need to do anything more. You can customize a number of
 options through the constructor:
 
-* **anonymous_hash**: Hard-coded hash to use for anonymous users. This is a
+* ``anonymous_hash``: Hard-coded hash to use for anonymous users. This is a
   performance optimization to not do a backend request for users that are not
   logged in. If you specify a non-empty value for this field, that is used as
   context hash header instead of doing a hash lookup for anonymous users.
 
-* **user_hash_accept_header**: Accept header value to be used to request the
+* ``user_hash_accept_header``: Accept header value to be used to request the
   user hash to the backend application. Must match the setup of the backend
   application.
 
   **default**: ``application/vnd.fos.user-context-hash``
 
-* **user_hash_header**: Name of the header the user context hash will be stored
+* ``user_hash_header``: Name of the header the user context hash will be stored
   into. Must match the setup for the Vary header in the backend application.
 
   **default**: ``X-User-Context-Hash``
 
-* **user_hash_uri**: Target URI used in the request for user context hash
+* ``user_hash_uri``: Target URI used in the request for user context hash
   generation.
 
   **default**: ``/_fos_user_context_hash``
 
-* **user_hash_method**: HTTP Method used with the hash lookup request for user
+* ``user_hash_method``: HTTP Method used with the hash lookup request for user
   context hash generation.
 
   **default**: ``GET``
 
-* **user_identifier_headers**: List of request headers that authenticate a non-anonymous request.
+* ``user_identifier_headers``: List of request headers that authenticate a non-anonymous request.
 
   **default**: ``['Authorization', 'HTTP_AUTHORIZATION', 'PHP_AUTH_USER']``
 
-* **session_name_prefix**: Prefix for session cookies. Must match your PHP session configuration.
+* ``session_name_prefix``: Prefix for session cookies. Must match your PHP session configuration.
   If cookies are not relevant in your application, you can set this to ``false`` to ignore any
-  cookies. (**Only set this to ``false`` if you do not use sessions at all.**)
+  cookies. (**Only set this to** ``false`` **if you do not use sessions at all**).
 
   **default**: ``PHPSESSID``
 
