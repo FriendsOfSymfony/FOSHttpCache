@@ -6,6 +6,14 @@ See also the [GitHub releases page](https://github.com/FriendsOfSymfony/FOSHttpC
 2.x
 ===
 
+2.17.1
+------
+
+### Response Tagging
+
+* Fixed `ResponseTagger` in worker mode (FrankenPHP) to clear between requests. Before, if tags were added but the
+  response did not ask for tags, the tags have been applied to the next response that asked for tags.
+
 2.17.0
 ------
 

@@ -157,4 +157,14 @@ class ResponseTaggerTest extends TestCase
         $tagger->clear();
         $this->assertFalse($tagger->hasTags());
     }
+
+    public function testReset()
+    {
+        $tagger = new ResponseTagger();
+        $tagger->addTags(['foo']);
+
+        $tagger->reset();
+
+        $this->assertFalse($tagger->hasTags());
+    }
 }

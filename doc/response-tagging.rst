@@ -105,6 +105,12 @@ The call to ``clear`` is only relevant if the same PHP process handles multiple
 requests. This happens for example when you :doc:`cache on user context <user-context>`
 with the Symfony HttpCache.
 
+In a long-running process, you also need to call ``clear`` when you do not send
+the tags, for example for error responses. Otherwise they are added to the next
+response. ``ResponseTagger`` implements the Symfony ``ResetInterface``, so
+Symfony does this for you if the tagger is a service with ``autoconfigure``
+enabled.
+
 .. tip::
 
     If you are using Symfony with the FOSHttpCacheBundle_, the tags
