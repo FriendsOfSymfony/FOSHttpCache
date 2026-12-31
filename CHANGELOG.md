@@ -6,6 +6,13 @@ See also the [GitHub releases page](https://github.com/FriendsOfSymfony/FOSHttpC
 3.x
 ===
 
+3.2.2
+-----
+
+### Cloudflare
+
+* Fixed purging more than 30 URLs at once. Requests that only differ in their body were dropped as duplicates, so only the first batch of URLs was sent.
+
 3.2.1
 -----
 

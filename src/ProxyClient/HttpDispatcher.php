@@ -316,6 +316,6 @@ class HttpDispatcher implements Dispatcher
         $headers = $request->getHeaders();
         ksort($headers);
 
-        return sha1($request->getMethod()."\n".$request->getUri()."\n".var_export($headers, true));
+        return sha1($request->getMethod()."\n".$request->getUri()."\n".var_export($headers, true)."\n".$request->getBody());
     }
 }
